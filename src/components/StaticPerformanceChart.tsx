@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid, Legend } from "recharts"
@@ -14,7 +14,32 @@ interface StaticPerformanceChartProps {
   socket: Socket | null;
 }
 
-const CustomTooltip = ({ active, payload, label }) => {
+interface SoilRow {
+  ID?: string | number
+  [column: string]: string | number | null | undefined
+}
+
+interface FullDatasetPayload {
+  columns?: string[]
+  data?: SoilRow[]
+}
+
+interface TooltipEntry {
+  dataKey?: string | number
+  name?: string
+  value?: number | string
+  color?: string
+}
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean
+  payload?: TooltipEntry[]
+  label?: string | number
+}) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-background border rounded-lg p-3 shadow-lg">
@@ -22,7 +47,7 @@ const CustomTooltip = ({ active, payload, label }) => {
         {payload.map((pld) => (
           <div key={pld.dataKey} className="flex justify-between items-center gap-4">
             <span style={{ color: pld.color }}>{pld.name}:</span>
-            <span className="font-mono">{pld.value?.toFixed(4) ?? 'N/A'}</span>
+            <span className="font-mono">{typeof pld.value === 'number' ? pld.value.toFixed(4) : pld.value ?? 'N/A'}</span>
           </div>
         ))}
       </div>
@@ -33,12 +58,12 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export function StaticPerformanceChart({ socket }: StaticPerformanceChartProps) {
   const [showTable, setShowTable] = useState(false)
-  const [data, setData] = useState([])
-  const [columns, setColumns] = useState([])
-  const [visibleLines, setVisibleLines] = useState({})
+  const [data, setData] = useState<SoilRow[]>([])
+  const [columns, setColumns] = useState<string[]>([])
+  const [visibleLines, setVisibleLines] = useState<Record<string, boolean>>({})
   const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [windowedData, setWindowedData] = useState([])
+  const [error, setError] = useState<string | null>(null)
+  const [windowedData, setWindowedData] = useState<SoilRow[]>([])
   const [currentIndex, setCurrentIndex] = useState(0)
 
   useEffect(() => {
@@ -50,17 +75,18 @@ export function StaticPerformanceChart({ socket }: StaticPerformanceChartProps) 
       setError(null);
     };
 
-    const handleFullDataset = (receivedData) => {
+    const handleFullDataset = (receivedData: FullDatasetPayload) => {
       console.log('Received data:', receivedData);
       if (receivedData && receivedData.columns && Array.isArray(receivedData.data)) {
-        setData(receivedData.data);
+        const rows = receivedData.data
+        setData(rows);
         setColumns(receivedData.columns);
         
         // Initialize visible lines
-        const numericColumns = receivedData.columns.filter(column =>
-          column !== 'ID' && typeof receivedData.data[0][column] === 'number'
+        const numericColumns = receivedData.columns.filter((column) =>
+          column !== 'ID' && typeof rows[0]?.[column] === 'number'
         );
-        setVisibleLines(numericColumns.reduce((acc, column) => {
+        setVisibleLines(numericColumns.reduce<Record<string, boolean>>((acc, column) => {
           acc[column] = true;
           return acc;
         }, {}));
@@ -72,9 +98,9 @@ export function StaticPerformanceChart({ socket }: StaticPerformanceChartProps) 
       }
     };
 
-    const handleError = (error) => {
-      console.error('Socket error:', error);
-      setError(typeof error === 'string' ? error : error.message || 'An unknown error occurred');
+    const handleError = (incoming: { message?: string } | string) => {
+      console.error('Socket error:', incoming);
+      setError(typeof incoming === 'string' ? incoming : incoming.message || 'An unknown error occurred');
       setIsLoading(false);
     };
 
@@ -181,11 +207,14 @@ export function StaticPerformanceChart({ socket }: StaticPerformanceChartProps) 
               {data.map((row) => (
                 <TableRow key={row.ID}>
                   <TableCell>{row.ID}</TableCell>
-                  {columns.filter(col => col !== 'ID').map((column) => (
+                  {columns.filter(col => col !== 'ID').map((column) => {
+                    const value = row[column]
+                    return (
                     <TableCell key={column}>
-                      {typeof row[column] === 'number' ? row[column].toFixed(4) : row[column]}
+                      {typeof value === 'number' ? value.toFixed(4) : value}
                     </TableCell>
-                  ))}
+                    )
+                  })}
                 </TableRow>
               ))}
             </TableBody>

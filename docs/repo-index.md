@@ -83,7 +83,7 @@ Socket events the UI and `app.py` agree on:
 
 ## Config that disagrees with itself
 
-Next can load both `next.config.js` and `next.config.mjs`. The `.mjs` file sets `eslint.ignoreDuringBuilds` and `typescript.ignoreBuildErrors`, so a production build can succeed with type errors. It also sets `images.unoptimized`.
+Next 15 picks the first config file it finds, in this order: `next.config.js`, `next.config.mjs`, `next.config.ts`. `next.config.js` is the one that loads. It sets React strict mode and webpack externals for `utf-8-validate` and `bufferutil`. `next.config.mjs` sets `eslint.ignoreDuringBuilds`, `typescript.ignoreBuildErrors`, and `images.unoptimized`, and those flags are not applied. `next build` typechecks. The errors that stopped that build are fixed: the dashboard passed a `socket` prop `SustainabilityGraph` does not accept, the column selector required `newConsoleOutput` when Analysis does not pass it, the performance chart was untyped, both theme providers imported `ThemeProviderProps` from `next-themes` (the package does not re-export it), and `src/components/ui/use-toast.ts` imported a toast file that does not exist. Nothing imported that hook, so the file is removed.
 
 There are two Tailwind configs and two PostCSS configs. `tailwind.config.js` scans `./src/**/*`. `tailwind.config.ts` scans `./app` and `./components` at the repo root, where those folders do not exist. Whichever file the build picks changes which utilities exist.
 

@@ -95,7 +95,7 @@ const DataChart: React.FC<DataChartProps> = ({ data, targetColumn }) => {
                         {payload.map((pld) => (
                           <div key={pld.dataKey} className="flex justify-between items-center gap-4">
                             <span style={{ color: pld.color }}>{pld.name}:</span>
-                            <span className="font-mono">{pld.value?.toFixed(4) ?? 'N/A'}</span>
+                            <span className="font-mono">{typeof pld.value === 'number' ? pld.value.toFixed(4) : pld.value ?? 'N/A'}</span>
                           </div>
                         ))}
                       </div>

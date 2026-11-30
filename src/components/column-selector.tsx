@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 interface ColumnSelectorProps {
   columns: string[]
   onSubmit: (column: string) => void
-  newConsoleOutput: string
+  newConsoleOutput?: string
 }
 
 const ColumnSelector: React.FC<ColumnSelectorProps> = ({ columns, onSubmit, newConsoleOutput }) => {

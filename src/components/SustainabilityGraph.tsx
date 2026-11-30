@@ -24,7 +24,7 @@ interface GraphMetadata {
   maxScore: number;
 }
 
-function roundToNearestTenth(number) {
+function roundToNearestTenth(number: number) {
   return Math.round(number * 10) / 10;
 }
 

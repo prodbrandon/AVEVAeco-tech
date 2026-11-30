@@ -86,7 +86,7 @@ export default function DashboardPage() {
             <CardDescription>Forecasting Future Feasibility</CardDescription>
           </CardHeader>
           <CardContent className="h-[calc(100%-5rem)]">
-            <SustainabilityGraph socket={socket} />
+            <SustainabilityGraph />
           </CardContent>
         </Card>
       </div>

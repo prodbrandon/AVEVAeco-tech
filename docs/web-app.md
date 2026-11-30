@@ -49,7 +49,7 @@ Keep the kebab-case files that pages import:
 
 The PascalCase twins (`ColumnSelector.tsx`, `ConsoleOutput.tsx`, `AccuracyDisplay.tsx`, `DataChart.tsx`, `ThemeProvider.tsx`, `ThemeToggle.tsx`) are imported by `src/App.tsx` or by nothing. `Chart.tsx` is the image plot. Remove the twins in the same change that removes `src/App.tsx`, so the dead imports disappear together.
 
-`column-selector.tsx` declares a `newConsoleOutput` prop that `/home` does not pass. `next.config.mjs` hides this by ignoring TypeScript errors during build. Fix the prop, then turn `ignoreBuildErrors` off and look at the next error. Leaving the flag on means this class of bug accumulates.
+`column-selector.tsx` used to require `newConsoleOutput`, and `/home` does not pass it. That prop is optional now. `next.config.mjs` cannot hide the next type error: Next loads `next.config.js` first, so `ignoreBuildErrors` in the `.mjs` file never runs. `next build` typechecks and completes.
 
 `theme-toggle.tsx` uses the class `top-15`, which is not a default Tailwind spacing step, and the layout also positions a toggle. One toggle, one placement.
 
@@ -59,12 +59,12 @@ The PascalCase twins (`ColumnSelector.tsx`, `ConsoleOutput.tsx`, `AccuracyDispla
 
 Do these as one chore pull request after the socket URL exists, so the app still runs while files move.
 
-1. Keep `next.config.mjs` only if it is the file Next is actually loading. Fold the `utf-8-validate` and `bufferutil` externals from `next.config.js` into it, then delete `next.config.js`. Remove `v0-user-next.config.js` if the merge target stays empty.
+1. Keep one Next config. Next 15 loads `next.config.js` and ignores `next.config.mjs`, which is why `ignoreBuildErrors` never took effect. Fold anything still wanted from the `.mjs` file into `next.config.js`, then delete the `.mjs` file and `v0-user-next.config.js`. Leave typechecking on. The current `next build` already passes.
 2. Keep `tailwind.config.js` (it scans `src`). Delete `tailwind.config.ts` or replace it with a re-export, so PostCSS cannot pick the config that scans the wrong directories.
 3. Keep one PostCSS file. The `.js` file includes autoprefixer. The `.mjs` file does not.
 4. Point `components.json` at `src/styles/globals.css`.
 5. Remove npm dependencies that no source file imports: `add`, `alert`, `button`, `card`, `dialog`, `dropdown-menu`, `select`, `toast`, `shadcn-ui`. Confirm with a search before deleting each one.
-6. Align `eslint-config-next` with Next 15 when `ignoreDuringBuilds` is turned off. The current lint config is from the Next 13 era.
+6. Align `eslint-config-next` with Next 15. The active config already runs ESLint during `next build`. The current lint config is from the Next 13 era, and the build still reports hook and `<img>` warnings.
 7. `use-toast.ts` imports a missing `toast` component. Delete the hook until a page needs toasts.
 
 `src/app/page.tsx` holds a large unused SVG string (`originalSVG`). Deleting it is a straight size win on the client bundle and does not change the page.
